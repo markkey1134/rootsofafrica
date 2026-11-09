@@ -34,7 +34,6 @@ export function SmallQuotes() {
           </span>
           <h2 className="font-display italic text-xl sm:text-2xl md:text-4xl lg:text-5xl leading-snug text-warm-white mb-6 md:mb-8">
             To visit West Africa is to touch the roots of freedom, where lush green forest, fresh ocean air, and beautiful coastlines meet.
-            meets the sea.
           </h2>
           <div className="flex items-center justify-center gap-3">
             <div className="h-px w-8 md:w-12 bg-terracotta" />

@@ -36,7 +36,7 @@ const stories = [
   'A fast-paced, immersive journey through history. From the ruins of the Ducor Hotel to the bustling Waterside Market.',
   image: image8,
   quote: 'History here is written in every street corner.',
-  price: '$80',
+  price: '$100',
   align: 'left'
 },
 {

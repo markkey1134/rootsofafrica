@@ -1,7 +1,6 @@
 import kpataweeImage from '../Assets/kpatawee.jpg';
 import gbaotaImage from '../Assets/gbaota.jpg';
 import lakepisoImage from '../Assets/lakepiso.jpg';
-import bomiImage from '../Assets/bomi.jpg';
 import monroviaImage from '../Assets/monrovia.jpg';
 import libassaImage from '../Assets/libassa.jpg';
 import freetownImage from '../Assets/freetown.jpg';
