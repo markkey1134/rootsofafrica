@@ -51,14 +51,11 @@ export function SmallIntro() {
             </p>
             <p>
               Our journeys are immersive and personal. We believe in connecting
-              you with the people—the fishermen, the farmers, and the elders
-              who keep our traditions alive across West Africa.
+              you with the people, their culture, beliefs, and the history and significance of West Africa.
             </p>
             <p className="hidden sm:block">
-              We don't just offer tours; we offer a bridge to understanding.
-              Experience the warmth of West African hospitality, the rhythm of
-              traditional dance, and the breathtaking natural wonders that
-              remain untouched by mass tourism.
+              We don't just offer tours; we build bridges that help you understand local ways of life, appreciate different cultures,
+              and connect with our shared humanity.
             </p>
 
                       </div>

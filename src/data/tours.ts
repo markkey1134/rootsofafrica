@@ -132,7 +132,7 @@ export const tours: Tour[] = [
     id: 'monrovia',
     name: 'Monrovia City Tour',
     location: 'Monrovia',
-    price: 80,
+    price: 100,
     shortDescription: 'History, culture, and urban exploration.',
     image: monroviaImage,
     duration: '3-4 hours',
@@ -229,43 +229,6 @@ export const tours: Tour[] = [
       'Internet on the car',
       'Music',
       'Branded T-shirt'
-    ]
-  },
-  {
-    id: 'bomi-lake',
-    name: 'Bomi Lake (Blue Lake) Tour',
-    location: 'Bomi County',
-    price: 500,
-    shortDescription: 'Visit the stunning blue lake and local villages.',
-    image: bomiImage,
-    duration: 'Full Day',
-    highlights: [
-      'See the stunning blue waters of Bomi Lake',
-      'Learn about the lake\'s history and formation',
-      'Visit local villages',
-      'Experience Bomi County culture'
-    ],
-    itinerary: [
-      {
-        time: 'Morning',
-        title: 'Departure from Monrovia',
-        description: 'Begin your journey to Bomi County, passing through scenic landscapes and local communities.'
-      },
-      {
-        time: 'Midday',
-        title: 'Bomi Lake Experience',
-        description: 'Arrive at the stunning Blue Lake and spend time exploring the area. Learn about the lake\'s unique formation and significance.'
-      },
-      {
-        time: 'Afternoon',
-        title: 'Village Visit',
-        description: 'Visit local villages in Bomi County and experience the culture and hospitality of the region.'
-      }
-    ],
-    included: [
-      'Hotel pickup and drop-off',
-      'Professional local guide',
-      'Private transportation'
     ]
   },
   {
