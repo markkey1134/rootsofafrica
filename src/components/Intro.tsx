@@ -37,6 +37,8 @@ export function SmallIntro() {
               <img
                 src={culturalImage}
                 alt="Liberian cultural experience"
+                loading="lazy"
+                decoding="async"
                 className="object-cover w-full h-full" />
             </div>
           </div>

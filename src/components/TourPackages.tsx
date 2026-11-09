@@ -31,6 +31,8 @@ export function TourPackages() {
                   <img
                     src={tour.image}
                     alt={tour.name}
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                   />
                   <div className="absolute top-3 right-3 bg-white/95 backdrop-blur-sm px-3 py-1.5 rounded-sm shadow-md">
@@ -83,6 +85,8 @@ export function TourPackages() {
                   <img
                     src={customTour.image}
                     alt={customTour.name}
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                   />
                 </div>

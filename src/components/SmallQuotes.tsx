@@ -8,6 +8,8 @@ export function SmallQuotes() {
         <img
           src={bgImage}
           alt=""
+          loading="lazy"
+          decoding="async"
           className="object-cover w-full h-full grayscale" />
 
       </div>

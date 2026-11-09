@@ -19,6 +19,8 @@ export function Booking() {
             <img
               src={landscapeImage}
               alt="Liberian landscape"
+              loading="lazy"
+              decoding="async"
               className="absolute inset-0 w-full h-full object-cover opacity-80" />
 
             <div className="absolute inset-0 bg-gradient-to-t md:bg-gradient-to-r from-deep-brown/90 to-transparent" />
