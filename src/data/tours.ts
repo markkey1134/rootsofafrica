@@ -136,7 +136,7 @@ export const tours: Tour[] = [
     image: monroviaImage,
     duration: '3-4 hours',
     highlights: [
-      'Visit Ducor Hotel ruins and learn about the civil war',
+      'Visit Ducor Hill and learn more about Liberia Independence to the civil war',
       'See Capitol Hill and historical monuments',
       'Explore Providence Island',
       'Walk through Waterside Market',
@@ -145,8 +145,8 @@ export const tours: Tour[] = [
     itinerary: [
       {
         time: 'Morning',
-        title: 'Ducor Hill & Ducor Hotel Ruins',
-        description: 'Visit the abandoned Ducor Hotel, one of Liberia\'s most iconic war-era landmarks. Discussion on pre-war Monrovia, the civil war period, and post-war recovery. Enjoy panoramic views of the city and coastline.'
+        title: 'Ducor Hill & J. J Roberts Monument',
+        description: 'Visit Ducor Hill, one of Liberia\'s most iconic war-era landmarks, and pay homage to the J.J. Roberts Monument—a bronze tribute to the nation\'s first president. Discuss pre-war Monrovia, the civil war period, and post-war recovery, while enjoying panoramic views of the city and coastline from this strategic vantage point.'
       },
       {
         time: 'Morning',
