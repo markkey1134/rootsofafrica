@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { HashRouter, Routes, Route, useLocation } from 'react-router-dom';
+import { HashRouter, Routes, Route, Link, Navigate, useLocation } from 'react-router-dom';
 import { Analytics } from '@vercel/analytics/react';
 import { Navigation } from './components/Navigation';
 import { Hero } from './components/Hero';
@@ -16,11 +16,15 @@ import { GalleryPage } from './pages/GalleryPage';
 import { FloatingWhatsApp } from './components/FloatingWhatsApp';
 
 function ScrollToTop() {
-  const { pathname } = useLocation();
+  const { pathname, hash } = useLocation();
 
   useEffect(() => {
-    window.scrollTo(0, 0);
-  }, [pathname]);
+    if (pathname === '/' && hash === '#stories') {
+      document.getElementById('stories')?.scrollIntoView();
+    } else {
+      window.scrollTo(0, 0);
+    }
+  }, [pathname, hash]);
 
   return null;
 }
@@ -51,9 +55,20 @@ export function App() {
         <Route path="/about" element={<AboutPage />} />
         <Route path="/gallery" element={<GalleryPage />} />
         <Route path="/tour/:tourId" element={<TourDetailPage />} />
+        <Route path="/stories" element={<Navigate to="/#stories" replace />} />
+        <Route path="*" element={
+          <main className="min-h-screen bg-cream flex items-center justify-center p-6 text-center">
+            <div>
+              <h1 className="font-serif text-3xl text-deep-brown mb-4">This page couldn’t be found</h1>
+              <p className="text-warm-gray mb-6">Explore our tours or contact us to plan your trip.</p>
+              <Link to="/" className="text-terracotta underline mr-6">Explore tours</Link>
+              <Link to="/contact" className="text-terracotta underline">Contact us</Link>
+            </div>
+          </main>
+        } />
       </Routes>
       <FloatingWhatsApp />
-      <Analytics />
+      {import.meta.env.VITE_DISABLE_VERCEL_ANALYTICS !== 'true' && <Analytics />}
     </HashRouter>);
 
 }

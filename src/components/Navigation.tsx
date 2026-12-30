@@ -47,7 +47,8 @@ export function Navigation() {
   },
   {
     name: 'Book Now',
-    href: '#book'
+    href: '#/book',
+    isPage: true
   }];
 
   const handleLinkClick = (
@@ -123,6 +124,7 @@ export function Navigation() {
           <button
             className="md:hidden relative z-[60] p-2 -mr-2"
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+            aria-expanded={isMobileMenuOpen}
             aria-label="Toggle menu">
 
             {isMobileMenuOpen ?
