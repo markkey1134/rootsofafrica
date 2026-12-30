@@ -1,5 +1,7 @@
 import './index.css';
-import { render } from "react-dom";
+import { createRoot } from "react-dom/client";
 import { App } from "./App";
 
-render(<App />, document.getElementById("root"));
+const root = document.getElementById("root");
+if (!root) throw new Error('The application root is missing.');
+createRoot(root).render(<App />);

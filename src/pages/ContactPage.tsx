@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
+import { WhatsAppRequest } from '../components/WhatsAppRequest';
 import {
   ArrowLeft,
   Mail,
@@ -18,44 +19,42 @@ export function ContactPage() {
   const [subject, setSubject] = useState('');
   const [message, setMessage] = useState('');
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const [preparedMessage, setPreparedMessage] = useState('');
+  useEffect(() => {
+    setPreparedMessage('');
+  }, [name, email, phone, subject, message]);
+
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!name || !email || !message) return;
+    if (!e.currentTarget.reportValidity() || !name.trim() || !email.trim() || !message.trim()) return;
 
     const whatsappMessage = `*New Contact Message*
 
-*From:* ${name}
-*Email:* ${email}
-*Phone:* ${phone || 'Not provided'}
+*From:* ${name.trim()}
+*Email:* ${email.trim()}
+*Phone:* ${phone.trim() || 'Not provided'}
 
 *Subject:* ${subject || 'General Inquiry'}
 
 *Message:*
-${message}`;
+${message.trim()}`;
 
-    const whatsappNumber = '231888351388';
-    const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(whatsappMessage)}`;
-
-    window.open(whatsappUrl, '_blank');
+    setPreparedMessage(whatsappMessage);
   };
 
-  const goBack = () => {
-    window.history.back();
-  };
 
   return (
     <div className="min-h-screen bg-cream">
       <header className="bg-deep-brown text-cream py-4 px-4 md:px-6 sticky top-0 z-50">
         <div className="max-w-6xl mx-auto flex items-center justify-between">
-          <button
-            onClick={goBack}
+          <Link
+            to="/"
+            aria-label="Back to tours"
             className="flex items-center gap-2 text-cream/80 hover:text-cream transition-colors font-sans text-sm"
-            aria-label="Go back"
-            title="Go back"
           >
             <ArrowLeft className="w-4 h-4" />
-            <span className="hidden sm:inline">Back</span>
-          </button>
+            <span className="hidden sm:inline">Tours</span>
+          </Link>
           <Link to="/" className="font-serif text-xl md:text-2xl font-bold">
             Roots of Africa Tours
           </Link>
@@ -63,7 +62,7 @@ ${message}`;
         </div>
       </header>
 
-      <main className="max-w-6xl mx-auto px-4 md:px-6 py-8 md:py-12">
+      <main className="max-w-6xl mx-auto px-4 md:px-6 py-8 md:py-12 pb-28 md:pb-28">
         <div className="text-center mb-8 md:mb-12">
           <span className="font-sans text-terracotta text-xs uppercase tracking-widest">
             Get In Touch
@@ -89,11 +88,13 @@ ${message}`;
                 <div className="space-y-4">
                   <div className="grid sm:grid-cols-2 gap-4">
                     <div>
-                      <label className="block font-sans text-sm text-warm-gray mb-1">
+                      <label htmlFor="contact-name" className="block font-sans text-sm text-warm-gray mb-1">
                         Full Name *
                       </label>
                       <input
                         type="text"
+                        id="contact-name"
+                        autoComplete="name"
                         value={name}
                         onChange={(e) => setName(e.target.value)}
                         required
@@ -101,11 +102,13 @@ ${message}`;
                       />
                     </div>
                     <div>
-                      <label className="block font-sans text-sm text-warm-gray mb-1">
+                      <label htmlFor="contact-email" className="block font-sans text-sm text-warm-gray mb-1">
                         Email *
                       </label>
                       <input
                         type="email"
+                        id="contact-email"
+                        autoComplete="email"
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         required
@@ -116,11 +119,13 @@ ${message}`;
 
                   <div className="grid sm:grid-cols-2 gap-4">
                     <div>
-                      <label className="block font-sans text-sm text-warm-gray mb-1">
+                      <label htmlFor="contact-phone" className="block font-sans text-sm text-warm-gray mb-1">
                         Phone
                       </label>
                       <input
                         type="tel"
+                        id="contact-phone"
+                        autoComplete="tel"
                         value={phone}
                         onChange={(e) => setPhone(e.target.value)}
                         className="w-full bg-cream border border-deep-brown/20 rounded-sm p-3 font-sans text-deep-brown focus:outline-none focus:border-terracotta transition-colors"
@@ -149,10 +154,11 @@ ${message}`;
                   </div>
 
                   <div>
-                    <label className="block font-sans text-sm text-warm-gray mb-1">
+                    <label htmlFor="contact-message" className="block font-sans text-sm text-warm-gray mb-1">
                       Message *
                     </label>
                     <textarea
+                      id="contact-message"
                       value={message}
                       onChange={(e) => setMessage(e.target.value)}
                       required
@@ -165,18 +171,19 @@ ${message}`;
 
               <motion.button
                 type="submit"
-                disabled={!name || !email || !message}
+                disabled={!name.trim() || !email.trim() || !message.trim()}
                 whileHover={{ scale: 1.01 }}
                 whileTap={{ scale: 0.99 }}
                 className="w-full bg-terracotta text-cream py-4 font-sans uppercase tracking-widest text-sm hover:bg-ochre transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 rounded-sm"
               >
                 <Send className="w-4 h-4" />
-                Send
+                Review Message
               </motion.button>
 
               <p className="text-xs text-warm-gray text-center">
-                Your message will open in WhatsApp for direct communication.
+                Review your message, then open WhatsApp and tap Send to reach our team.
               </p>
+              {preparedMessage && <WhatsAppRequest message={preparedMessage} />}
             </form>
           </div>
 

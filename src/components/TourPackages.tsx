@@ -8,7 +8,7 @@ const customTour = tours.find(t => t.id === 'custom');
 
 export function TourPackages() {
   return (
-    <section id="stories" className="py-12 md:py-20 bg-warm-white">
+    <section id="stories" className="scroll-mt-24 py-12 md:py-20 bg-warm-white">
       <div className="max-w-7xl mx-auto px-4 md:px-6">
         <div className="text-center mb-8 md:mb-14">
           <h2 className="font-serif text-2xl sm:text-3xl md:text-4xl lg:text-5xl text-deep-brown">

@@ -13,6 +13,8 @@ import {
   Activity } from
 'lucide-react';
 import { tours } from '../data/tours';
+import { buildBookingMessage, formatTourDate, getEarliestBookingDate, parseTourDate } from '../lib/booking';
+import { WhatsAppRequest } from '../components/WhatsAppRequest';
 
 export function BookingPage() {
   const [searchParams] = useSearchParams();
@@ -34,92 +36,46 @@ export function BookingPage() {
   const [showTourDropdown, setShowTourDropdown] = useState(false);
   const [customDestinations, setCustomDestinations] = useState('');
   const [customActivities, setCustomActivities] = useState('');
+  const [preparedMessage, setPreparedMessage] = useState('');
+  const [formError, setFormError] = useState('');
+  useEffect(() => {
+    setPreparedMessage('');
+    setFormError('');
+  }, [selectedTour, selectedDate, adults, children, name, email, phone, notes, customDestinations, customActivities]);
   const isCustomTour = selectedTour === 'custom';
   const selectedTourData = tours.find((t) => t.id === selectedTour);
   const totalGuests = adults + children;
   const totalPrice = (selectedTourData?.price || 0) * totalGuests;
-  const handleSubmit = (e: React.FormEvent) => {
+  const minDate = getEarliestBookingDate();
+  const isIncomplete = !selectedTour || !selectedDate || !name.trim() || !email.trim()
+    || (isCustomTour && (!customDestinations.trim() || !customActivities.trim()));
+
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!selectedTour || !selectedDate || !name || !email) return;
-    if (isCustomTour && (!customDestinations || !customActivities)) return;
-
-    const formattedDate = new Date(selectedDate).toLocaleDateString('en-US', {
-      weekday: 'long',
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric'
-    });
-
-    let guestDetails = `${adults} adult${adults > 1 ? 's' : ''}`;
-    if (children > 0) guestDetails += `, ${children} child${children > 1 ? 'ren' : ''}`;
-
-    let message: string;
-
-    if (isCustomTour) {
-      message = `*Custom Tour Request*
-
-*Type:* Personalized Tour
-*Date:* ${formattedDate}
-*Guests:* ${guestDetails}
-
-*Destinations I'd like to visit:*
-${customDestinations}
-
-*Activities I'd like to do:*
-${customActivities}
-
-*Contact Details:*
-• Name: ${name}
-• Email: ${email}
-• Phone: ${phone || 'Not provided'}
-
-${notes ? `*Additional Notes:*\n${notes}` : ''}
-
-I would like to create a personalized tour. Please contact me with a quote and available options.`;
-    } else {
-      message = `*New Booking Request*
-
-*Tour:* ${selectedTourData?.name}
-*Location:* ${selectedTourData?.location}
-*Date:* ${formattedDate}
-
-*Guests:* ${guestDetails}
-*Total:* $${totalPrice.toFixed(0)}
-
-*Contact Details:*
-• Name: ${name}
-• Email: ${email}
-• Phone: ${phone || 'Not provided'}
-
-${notes ? `*Special Requests:*\n${notes}` : ''}
-
-I would like to book this tour. Please confirm availability.`;
+    if (!e.currentTarget.reportValidity() || isIncomplete || !selectedTourData) return;
+    if (!parseTourDate(selectedDate) || selectedDate < getEarliestBookingDate()) {
+      setFormError('Please choose a date from tomorrow onward.');
+      return;
     }
-
-    const whatsappNumber = '231888351388';
-    const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
-
-    window.open(whatsappUrl, '_blank');
+    setFormError('');
+    setPreparedMessage(buildBookingMessage({
+      tour: selectedTourData, date: selectedDate, adults, children,
+      name, email, phone, notes, customDestinations, customActivities
+    }));
   };
-  const goBack = () => {
-    window.history.back();
-  };
-
-  const tomorrow = new Date();
-  tomorrow.setDate(tomorrow.getDate() + 1);
-  const minDate = tomorrow.toISOString().split('T')[0];
 
   return (
     <div className="min-h-screen bg-cream">
       <header className="bg-deep-brown text-cream py-4 px-4 md:px-6 sticky top-0 z-50">
         <div className="max-w-6xl mx-auto flex items-center justify-between">
-          <button
-            onClick={goBack}
+          <Link
+            to="/"
+            aria-label="Back to tours"
             className="flex items-center gap-2 text-cream/80 hover:text-cream transition-colors font-sans text-sm">
 
             <ArrowLeft className="w-4 h-4" />
-            <span className="hidden sm:inline">Back</span>
-          </button>
+            <span className="hidden sm:inline">Tours</span>
+          </Link>
           <Link to="/" className="font-serif text-xl md:text-2xl font-bold">
             Roots of Africa Tours
           </Link>
@@ -127,7 +83,7 @@ I would like to book this tour. Please confirm availability.`;
         </div>
       </header>
 
-      <main className="max-w-6xl mx-auto px-4 md:px-6 py-8 md:py-12">
+      <main className="max-w-6xl mx-auto px-4 md:px-6 py-8 md:py-12 pb-28 md:pb-28">
         <div className="text-center mb-8 md:mb-12">
           <span className="font-sans text-terracotta text-xs uppercase tracking-widest">
             Plan Your Adventure
@@ -139,7 +95,7 @@ I would like to book this tour. Please confirm availability.`;
 
         <div className="grid lg:grid-cols-3 gap-8">
           <div className="lg:col-span-2">
-            <form onSubmit={handleSubmit} className="space-y-6">
+            <form id="booking-form" onSubmit={handleSubmit} className="space-y-6">
               <div className="bg-white rounded-sm p-5 md:p-6 border border-deep-brown/10">
                 <h3 className="font-serif text-lg text-deep-brown mb-4 flex items-center gap-2">
                   <span className="w-6 h-6 bg-terracotta text-cream rounded-full flex items-center justify-center text-sm">
@@ -152,6 +108,8 @@ I would like to book this tour. Please confirm availability.`;
                   <button
                     type="button"
                     onClick={() => setShowTourDropdown(!showTourDropdown)}
+                    aria-label="Choose a tour"
+                    aria-expanded={showTourDropdown}
                     className="w-full bg-cream border border-deep-brown/20 rounded-sm p-4 text-left flex items-center justify-between hover:border-terracotta transition-colors cursor-pointer">
 
                     {selectedTourData ?
@@ -244,11 +202,12 @@ I would like to book this tour. Please confirm availability.`;
                   </p>
                   <div className="space-y-4">
                     <div>
-                      <label className="font-sans text-sm text-warm-gray mb-1 flex items-center gap-2">
+                      <label htmlFor="booking-destinations" className="font-sans text-sm text-warm-gray mb-1 flex items-center gap-2">
                         <MapPin className="w-4 h-4" />
                         Destinations you'd like to visit *
                       </label>
                       <textarea
+                        id="booking-destinations"
                         value={customDestinations}
                         onChange={(e) => setCustomDestinations(e.target.value)}
                         rows={3}
@@ -257,11 +216,12 @@ I would like to book this tour. Please confirm availability.`;
                       />
                     </div>
                     <div>
-                      <label className="font-sans text-sm text-warm-gray mb-1 flex items-center gap-2">
+                      <label htmlFor="booking-activities" className="font-sans text-sm text-warm-gray mb-1 flex items-center gap-2">
                         <Activity className="w-4 h-4" />
                         Activities you'd like to do *
                       </label>
                       <textarea
+                        id="booking-activities"
                         value={customActivities}
                         onChange={(e) => setCustomActivities(e.target.value)}
                         rows={3}
@@ -285,6 +245,8 @@ I would like to book this tour. Please confirm availability.`;
                   <Calendar className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-warm-gray pointer-events-none" />
                   <input
                     type="date"
+                    id="booking-date"
+                    aria-label="Tour date"
                     value={selectedDate}
                     onChange={(e) => setSelectedDate(e.target.value)}
                     min={minDate}
@@ -386,11 +348,13 @@ I would like to book this tour. Please confirm availability.`;
 
                 <div className="space-y-4">
                   <div>
-                    <label className="block font-sans text-sm text-warm-gray mb-1">
+                    <label htmlFor="booking-name" className="block font-sans text-sm text-warm-gray mb-1">
                       Full Name *
                     </label>
                     <input
                       type="text"
+                      id="booking-name"
+                      autoComplete="name"
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       required
@@ -399,11 +363,13 @@ I would like to book this tour. Please confirm availability.`;
                   </div>
                   <div className="grid sm:grid-cols-2 gap-4">
                     <div>
-                      <label className="block font-sans text-sm text-warm-gray mb-1">
+                      <label htmlFor="booking-email" className="block font-sans text-sm text-warm-gray mb-1">
                         Email *
                       </label>
                       <input
                         type="email"
+                        id="booking-email"
+                        autoComplete="email"
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         required
@@ -411,11 +377,13 @@ I would like to book this tour. Please confirm availability.`;
 
                     </div>
                     <div>
-                      <label className="block font-sans text-sm text-warm-gray mb-1">
+                      <label htmlFor="booking-phone" className="block font-sans text-sm text-warm-gray mb-1">
                         Phone
                       </label>
                       <input
                         type="tel"
+                        id="booking-phone"
+                        autoComplete="tel"
                         value={phone}
                         onChange={(e) => setPhone(e.target.value)}
                         className="w-full bg-cream border border-deep-brown/20 rounded-sm p-3 font-sans text-deep-brown focus:outline-none focus:border-terracotta transition-colors" />
@@ -423,10 +391,11 @@ I would like to book this tour. Please confirm availability.`;
                     </div>
                   </div>
                   <div>
-                    <label className="block font-sans text-sm text-warm-gray mb-1">
+                    <label htmlFor="booking-notes" className="block font-sans text-sm text-warm-gray mb-1">
                       Special Requests
                     </label>
                     <textarea
+                      id="booking-notes"
                       value={notes}
                       onChange={(e) => setNotes(e.target.value)}
                       rows={3}
@@ -439,12 +408,15 @@ I would like to book this tour. Please confirm availability.`;
               <div className="lg:hidden">
                 <button
                   type="submit"
-                  disabled={!selectedTour || !selectedDate || !name || !email || (isCustomTour && (!customDestinations || !customActivities))}
+                  disabled={isIncomplete}
                   className="w-full bg-terracotta text-cream py-4 font-sans uppercase tracking-widest text-sm hover:bg-ochre transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
 
-                  {isCustomTour ? 'Request Price' : 'Request Booking'}
+                  {isCustomTour ? 'Review Quote Request' : 'Review Booking Request'}
                 </button>
               </div>
+              <p className="text-xs text-warm-gray text-center">Review your details, then send your request in WhatsApp. Your tour is confirmed when our team replies.</p>
+              {formError && <p role="alert" className="text-red-700 text-sm">{formError}</p>}
+              {preparedMessage && <WhatsAppRequest message={preparedMessage} booking />}
             </form>
           </div>
 
@@ -483,11 +455,7 @@ I would like to book this tour. Please confirm availability.`;
                           <div className="flex justify-between py-2 border-b border-deep-brown/10 text-sm">
                             <span className="text-warm-gray">Date</span>
                             <span className="text-deep-brown font-medium">
-                              {new Date(selectedDate).toLocaleDateString('en-US', {
-                                month: 'short',
-                                day: 'numeric',
-                                year: 'numeric'
-                              })}
+                              {formatTourDate(selectedDate, true)}
                             </span>
                           </div>
                         )}
@@ -515,11 +483,7 @@ I would like to book this tour. Please confirm availability.`;
                           <div className="flex justify-between py-2 border-b border-deep-brown/10 text-sm">
                             <span className="text-warm-gray">Date</span>
                             <span className="text-deep-brown font-medium">
-                              {new Date(selectedDate).toLocaleDateString('en-US', {
-                                month: 'short',
-                                day: 'numeric',
-                                year: 'numeric'
-                              })}
+                              {formatTourDate(selectedDate, true)}
                             </span>
                           </div>
                         )}
@@ -536,13 +500,10 @@ I would like to book this tour. Please confirm availability.`;
                     <button
                       type="submit"
                       form="booking-form"
-                      onClick={handleSubmit}
-                      disabled={
-                        !selectedTour || !selectedDate || !name || !email || (isCustomTour && (!customDestinations || !customActivities))
-                      }
+                      disabled={isIncomplete}
                       className="hidden lg:block w-full bg-terracotta text-cream py-3 font-sans uppercase tracking-widest text-sm hover:bg-ochre transition-colors disabled:opacity-50 disabled:cursor-not-allowed mt-2"
                     >
-                      {isCustomTour ? 'Request Price' : 'Request Booking'}
+                      {isCustomTour ? 'Review Quote Request' : 'Review Booking Request'}
                     </button>
 
                     <p className="text-xs text-warm-gray text-center mt-3">

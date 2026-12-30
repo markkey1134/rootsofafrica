@@ -16,9 +16,6 @@ export function TourDetailPage() {
   const navigate = useNavigate();
   const tour = tours.find((t) => t.id === tourId);
 
-  const goBack = () => {
-    window.history.back();
-  };
 
   const handleBookNow = () => {
     navigate(`/book?tour=${tourId}`);
@@ -44,15 +41,14 @@ export function TourDetailPage() {
     <div className="min-h-screen bg-cream">
       <header className="bg-deep-brown text-cream py-4 px-4 md:px-6 sticky top-0 z-50">
         <div className="max-w-6xl mx-auto flex items-center justify-between">
-          <button
-            onClick={goBack}
+          <Link
+            to="/"
+            aria-label="Back to tours"
             className="flex items-center gap-2 text-cream/80 hover:text-cream transition-colors font-sans text-sm"
-            aria-label="Go back"
-            title="Go back"
           >
             <ArrowLeft className="w-4 h-4" />
-            <span className="hidden sm:inline">Back</span>
-          </button>
+            <span className="hidden sm:inline">Tours</span>
+          </Link>
           <Link to="/" className="font-serif text-xl md:text-2xl font-bold">
             Roots of Africa Tours
           </Link>
